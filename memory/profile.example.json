@@ -1,0 +1,9 @@
+{
+  "name": "张三",
+  "student_id": "2026000000",
+  "class": "示例专业一班",
+  "school": "示例大学",
+  "major": "示例专业",
+  "course": "示例课程名称",
+  "email": "student@example.com"
+}

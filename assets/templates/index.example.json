@@ -1,0 +1,11 @@
+{
+  "templates": [
+    {
+      "name": "school-general",
+      "file": "assets/templates/school-general.docx",
+      "kind": "school",
+      "source": "D:/templates/school-general.docx",
+      "imported_at": "2026-01-01T12:00:00"
+    }
+  ]
+}

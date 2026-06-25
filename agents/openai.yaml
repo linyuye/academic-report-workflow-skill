@@ -1,0 +1,4 @@
+interface:
+  display_name: "Academic Report Workflow"
+  short_description: "Draft, template, and package Chinese course reports"
+  default_prompt: "Use the academic-report-workflow skill to turn a teacher's assignment requirements and experiment outputs into a structured Markdown draft, then generate a formatted DOCX report."

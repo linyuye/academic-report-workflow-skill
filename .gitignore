@@ -1,0 +1,31 @@
+# Local profile memory and private templates
+memory/profile.json
+assets/templates/index.json
+assets/templates/*.docx
+!assets/templates/*.example.docx
+
+# Generated reports and drafts
+*.docx
+!assets/templates/*.example.docx
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.csv
+*.xlsx
+/draft*.md
+/report*.md
+/outputs/
+/generated/
+
+# Python/runtime
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
