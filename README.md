@@ -67,3 +67,10 @@ Unless the teacher gives different rules, generated DOCX files should use:
 - Body: 宋体小四, 1.5 line spacing, first-line indent two Chinese characters
 - Table title: 五号宋体, left-aligned, above the table
 - Figure caption: 五号宋体, centered, below the figure
+
+## Formula Workflow
+
+- Write display formulas as `$$...$$` and inline formulas as `$...$`.
+- Render a standalone formula image with `python scripts/reportflow.py math --formula "$$x^2+1=0$$" --out outputs/formula.png`.
+- Insert that image in Markdown with `![公式](outputs/formula.png)`.
+- Use formula images when Word compatibility matters more than editable equation objects.

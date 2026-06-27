@@ -6,6 +6,7 @@ import re
 import shutil
 import sys
 import zipfile
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -328,6 +329,51 @@ def cmd_metadata(args: argparse.Namespace) -> None:
     print(f"Updated privacy-safe metadata: {docx}")
 
 
+def render_latex_formula(latex_text: str, out_path: Path) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    text = latex_text.strip()
+    if text.startswith("$$") and text.endswith("$$"):
+        text = text[2:-2].strip()
+    elif text.startswith("$") and text.endswith("$"):
+        text = text[1:-1].strip()
+    if not text:
+        raise SystemExit("Empty formula.")
+
+    font_candidates = [
+        Path(r"C:\Windows\Fonts\simsun.ttc"),
+        Path(r"C:\Windows\Fonts\msyh.ttc"),
+        Path(r"C:\Windows\Fonts\simhei.ttf"),
+    ]
+    font_path = next((p for p in font_candidates if p.exists()), None)
+    if font_path is None:
+        raise SystemExit("No usable Chinese font found for formula rendering.")
+
+    try:
+        font = ImageFont.truetype(str(font_path), 32)
+    except Exception as exc:
+        raise SystemExit(f"Failed to load formula font: {exc}") from exc
+
+    preview = f"${text}$"
+    dummy = Image.new("RGBA", (10, 10), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(dummy)
+    bbox = draw.textbbox((0, 0), preview, font=font, spacing=8, align="center")
+    pad_x, pad_y = 24, 18
+    width = max(64, bbox[2] - bbox[0] + pad_x * 2)
+    height = max(48, bbox[3] - bbox[1] + pad_y * 2)
+    img = Image.new("RGBA", (width, height), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(img)
+    draw.text((pad_x, pad_y), preview, fill=(0, 0, 0, 255), font=font, spacing=8, align="center")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def cmd_math(args: argparse.Namespace) -> None:
+    out = Path(args.out).resolve()
+    render_latex_formula(args.formula, out)
+    print(f"Wrote formula image: {out}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="reportflow")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -376,6 +422,11 @@ def build_parser() -> argparse.ArgumentParser:
     meta.add_argument("--editing-minutes", type=int)
     meta.add_argument("--random-edit-time", action="store_true")
     meta.set_defaults(func=cmd_metadata)
+
+    math_cmd = sub.add_parser("math")
+    math_cmd.add_argument("--formula", required=True)
+    math_cmd.add_argument("--out", required=True)
+    math_cmd.set_defaults(func=cmd_math)
     return parser
 
 

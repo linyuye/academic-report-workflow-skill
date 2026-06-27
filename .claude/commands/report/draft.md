@@ -9,6 +9,8 @@ Default to Chinese academic formatting:
 - Table title: 五号宋体, left-aligned, above table
 - Figure caption: 五号宋体, centered, below figure
 
+For formulas, keep LaTeX in Markdown (`$$...$$`) during drafting. If a formula must be inserted into Word safely, render it with `python scripts/reportflow.py math --formula "$$...$$" --out outputs/formula.png` and then reference the image in Markdown.
+
 Prefer:
 
 ```bash

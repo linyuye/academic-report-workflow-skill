@@ -27,6 +27,13 @@ When the teacher does not override formatting, produce DOCX with:
 - Table title: 五号宋体, left-aligned, above the table
 - Figure caption: 五号宋体, centered, below the figure
 
+## Formula Workflow
+
+- Write formulas in Markdown as `$$...$$` for display math or `$...$` for inline math.
+- Use `scripts/reportflow.py math --formula "$$...$$" --out formula.png` to render a formula image when you want a guaranteed Word-safe insertion.
+- Insert the generated image into Markdown with `![公式](absolute/path/to/formula.png)`.
+- Prefer formula images for complex derivations, matrices, and multi-line equations when Word compatibility matters more than editable math objects.
+
 ## Slash Commands
 
 Interpret these as workflow commands even if the runtime does not natively expose slash commands:

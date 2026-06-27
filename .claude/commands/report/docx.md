@@ -16,3 +16,5 @@ Apply default Chinese academic formatting unless the teacher gave different rule
 - Body: 宋体小四, 1.5 line spacing, first-line indent two Chinese characters
 - Table title: 五号宋体, left-aligned, above the table
 - Figure caption: 五号宋体, centered, below figure
+
+If the draft contains formulas, prefer pre-rendered formula images referenced with Markdown image syntax, because they are the most Word-safe option in this workflow.
