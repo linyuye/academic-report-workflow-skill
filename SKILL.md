@@ -16,6 +16,17 @@ Use this skill to turn a teacher's assignment text plus local experiment artifac
 5. Convert the approved Markdown into DOCX, insert images/tables, then use the documents skill to render and visually verify the DOCX when available.
 6. Clean document metadata for privacy. Do not fabricate false edit history; set author/title/company from local profile or user-provided values, and set total editing time only when the user provides a truthful value.
 
+## Default Chinese Formatting
+
+When the teacher does not override formatting, produce DOCX with:
+
+- Heading 1: 宋体二号
+- Heading 2: 宋体三号
+- Heading 3: 宋体四号
+- Body: 宋体小四, 1.5 line spacing, first-line indent two Chinese characters
+- Table title: 五号宋体, left-aligned, above the table
+- Figure caption: 五号宋体, centered, below the figure
+
 ## Slash Commands
 
 Interpret these as workflow commands even if the runtime does not natively expose slash commands:

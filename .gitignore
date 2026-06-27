@@ -17,6 +17,7 @@ assets/templates/*.docx
 /report*.md
 /outputs/
 /generated/
+/outputs_check/
 
 # Python/runtime
 __pycache__/

@@ -185,6 +185,39 @@ def add_run(paragraph, text: str, bold: bool = False, size: int = 12):
     return run
 
 
+def set_paragraph_format(paragraph, *, first_line_cm: float = 0.0, line_spacing: float = 1.5, before_pt: float = 0.0, after_pt: float = 0.0, align=None):
+    from docx.shared import Cm, Pt
+
+    fmt = paragraph.paragraph_format
+    fmt.first_line_indent = Cm(first_line_cm) if first_line_cm else None
+    fmt.line_spacing = line_spacing
+    fmt.space_before = Pt(before_pt)
+    fmt.space_after = Pt(after_pt)
+    if align is not None:
+        paragraph.alignment = align
+
+
+def style_name(font_size: int) -> str:
+    return {22: "Heading 1", 16: "Heading 2", 14: "Heading 3"}.get(font_size, "Normal")
+
+
+def add_chinese_paragraph(doc, text: str, *, kind: str = "body", align=None):
+    size_map = {"body": 12, "h1": 22, "h2": 16, "h3": 14, "table": 10.5, "figure": 10.5}
+    bold_map = {"body": False, "h1": True, "h2": True, "h3": True, "table": False, "figure": False}
+    size = size_map[kind]
+    p = doc.add_paragraph()
+    if kind == "body":
+        set_paragraph_format(p, first_line_cm=0.74, line_spacing=1.5, before_pt=0, after_pt=0, align=align)
+    elif kind in {"h1", "h2", "h3"}:
+        set_paragraph_format(p, first_line_cm=0.0, line_spacing=2.0, before_pt=0, after_pt=0, align=align)
+    elif kind == "table":
+        set_paragraph_format(p, first_line_cm=0.0, line_spacing=1.0, before_pt=0, after_pt=0, align=align)
+    elif kind == "figure":
+        set_paragraph_format(p, first_line_cm=0.0, line_spacing=1.0, before_pt=0, after_pt=0, align=align)
+    add_run(p, text, bold=bold_map[kind], size=size)
+    return p
+
+
 def markdown_to_docx(md_path: Path, out_path: Path, template: Path | None = None) -> None:
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -196,6 +229,18 @@ def markdown_to_docx(md_path: Path, out_path: Path, template: Path | None = None
     styles["Normal"].font.name = "宋体"
     styles["Normal"]._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
     styles["Normal"].font.size = Pt(12)
+    styles["Normal"].paragraph_format.line_spacing = 1.5
+    styles["Normal"].paragraph_format.first_line_indent = Cm(0.74)
+
+    for style_title, size in [("Heading 1", 22), ("Heading 2", 16), ("Heading 3", 14)]:
+        if style_title in styles:
+            st = styles[style_title]
+            st.font.name = "宋体"
+            st._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
+            st.font.size = Pt(size)
+            st.font.bold = True
+            st.paragraph_format.line_spacing = 2.0
+            st.paragraph_format.first_line_indent = Cm(0)
 
     image_re = re.compile(r"!\[(.*?)\]\((.*?)\)")
     for line in md_path.read_text(encoding="utf-8").splitlines():
@@ -206,32 +251,29 @@ def markdown_to_docx(md_path: Path, out_path: Path, template: Path | None = None
         img = image_re.fullmatch(stripped)
         if img:
             caption, path_text = img.groups()
-            p = doc.add_paragraph(caption)
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            for run in p.runs:
-                run.font.size = Pt(10.5)
             image_path = Path(path_text.strip('"')).expanduser()
             if image_path.exists():
                 pic = doc.add_paragraph()
                 pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 pic.add_run().add_picture(str(image_path), width=Cm(14))
+            if caption:
+                add_chinese_paragraph(doc, caption, kind="figure", align=WD_ALIGN_PARAGRAPH.CENTER)
+            continue
+        if stripped.startswith("表题：") or stripped.startswith("表注："):
+            add_chinese_paragraph(doc, stripped, kind="table")
             continue
         if stripped.startswith("# "):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            add_run(p, stripped[2:], bold=True, size=18)
+            add_chinese_paragraph(doc, stripped[2:], kind="h1", align=WD_ALIGN_PARAGRAPH.CENTER)
         elif stripped.startswith("## "):
-            p = doc.add_paragraph()
-            add_run(p, stripped[3:], bold=True, size=12)
+            add_chinese_paragraph(doc, stripped[3:], kind="h2")
         elif stripped.startswith("### "):
-            p = doc.add_paragraph()
-            add_run(p, stripped[4:], bold=True, size=12)
+            add_chinese_paragraph(doc, stripped[4:], kind="h3")
         elif stripped.startswith("- "):
             p = doc.add_paragraph(style=None)
+            set_paragraph_format(p, first_line_cm=0.0, line_spacing=1.5, before_pt=0, after_pt=0)
             add_run(p, "• " + stripped[2:], size=12)
         else:
-            p = doc.add_paragraph()
-            add_run(p, stripped, size=12)
+            add_chinese_paragraph(doc, stripped, kind="body")
     doc.save(out_path)
 
 
