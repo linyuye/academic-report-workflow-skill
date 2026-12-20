@@ -74,3 +74,7 @@ Unless the teacher gives different rules, generated DOCX files should use:
 - Render a standalone formula image with `python scripts/reportflow.py math --formula "$$x^2+1=0$$" --out outputs/formula.png`.
 - Insert that image in Markdown with `![公式](outputs/formula.png)`.
 - Use formula images when Word compatibility matters more than editable equation objects.
+
+## License
+
+The current version is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
